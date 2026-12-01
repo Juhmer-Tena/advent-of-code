@@ -1,7 +1,6 @@
 use std::collections::{HashMap, BinaryHeap};
-use std::cmp::Reverse;
 
-pub fn solve(input: &str) -> i32 {
+pub fn solve(input: &str, most_common: bool) -> i32 {
     let input: Vec<String> = input.lines().map(String::from).collect();
 
     let mut frequencies = HashMap::new();
@@ -18,7 +17,15 @@ pub fn solve(input: &str) -> i32 {
     let mut largest_frequencies = BinaryHeap::new();
 
     for (id, frequency) in frequencies.iter() {
-        largest_frequencies.push((Reverse(frequency), id));
+        let frequency_ord = {
+            if most_common == true {
+                -1 * (*frequency)
+            } else {
+                *frequency
+            }
+        };
+
+        largest_frequencies.push((frequency_ord, id));
 
         if largest_frequencies.len() > 3 {
             largest_frequencies.pop();
