@@ -4,9 +4,7 @@ mod year2026;
 
 fn main() -> io::Result<()> {
     let stdin = read_to_string(io::stdin())?;
-    let solution = year2026::day01::solve(&stdin, true);
-    println!("{solution}");
-    let solution = year2026::day01::solve(&stdin, false);
+    let solution = year2026::day02::solve(&stdin);
     println!("{solution}");
     Ok(())
 }
