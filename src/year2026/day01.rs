@@ -1,4 +1,4 @@
-use std::collections::{HashMap, BinaryHeap};
+use std::collections::{BinaryHeap, HashMap};
 
 pub fn solve(input: &str, most_common: bool) -> i32 {
     let input: Vec<String> = input.lines().map(String::from).collect();
