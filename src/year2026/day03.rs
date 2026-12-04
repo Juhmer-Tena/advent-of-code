@@ -1,50 +1,56 @@
-use std::{
-    cmp::min,
-    collections::{HashSet, VecDeque},
-};
+use std::collections::BTreeSet;
 
-#[derive(Hash, Eq, PartialEq, Debug, Copy, Clone)]
+#[derive(Ord, PartialOrd, Eq, PartialEq)]
 struct Cell {
-    x: usize,
     y: usize,
+    x: usize,
+}
+
+impl std::fmt::Debug for Cell {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Cell")
+            .field("x", &self.x)
+            .field("y", &self.y)
+            .finish()
+    }
 }
 
 pub fn solve_part1(input: &str) -> i32 {
-    let directions = vec![(0, 1), (1, 0), (1, 1)];
+    solve(input, |start_cell: &Cell, end_cell: &Cell| {
+        end_cell.x > start_cell.x && end_cell.y == start_cell.y
+    })
+}
 
+pub fn solve_part2(input: &str) -> i32 {
+    solve(input, |start_cell: &Cell, end_cell: &Cell| {
+        end_cell.x > start_cell.x && end_cell.y >= start_cell.y
+    })
+}
+
+// Admittedly this re-implementation was found by looking at hints to just find
+// edges and then calculate the other edges as vectors. 
+fn solve(input: &str, predicate: impl Fn(&Cell, &Cell) -> bool) -> i32 {
     let input: Vec<String> = input.lines().map(String::from).collect();
-    let input: Vec<Vec<char>> = input.iter().map(|s| s.chars().collect()).collect();
 
-    let n = input.len();
+    let mut trees: BTreeSet<Cell> = BTreeSet::new();
 
-    let mut deq: VecDeque<Cell> = VecDeque::new();
-    let mut visited: HashSet<Cell> = HashSet::new();
-
-    let cursor = Cell { x: 0, y: 0 };
-
-    deq.push_back(cursor);
-    visited.insert(cursor);
-
-    let mut num_of_squares = 0;
-    while !deq.is_empty() {
-        let cursor = deq.pop_front().unwrap();
-
-        let max_square_size = min(n - cursor.x, n - cursor.y);
-
-        for size_of_square in 1..max_square_size {
-            if check_square_exists(&input, &cursor, size_of_square) {
-                num_of_squares += 1;
+    for (row, string) in input.iter().enumerate() {
+        for (col, c) in string.chars().enumerate() {
+            if c == '#' {
+                trees.insert(Cell { x: col, y: row });
             }
         }
+    }
 
-        for (delta_x, delta_y) in &directions {
-            let cursor_preview = Cell {
-                x: cursor.x + delta_x,
-                y: cursor.y + delta_y,
-            };
-            if cursor_preview.x < n && cursor_preview.y < n && !visited.contains(&cursor_preview) {
-                deq.push_back(cursor_preview);
-                visited.insert(cursor_preview);
+    let mut num_of_squares = 0;
+    for start_tree in &trees {
+        for end_tree in &trees {
+            if !predicate(start_tree, end_tree) {
+                continue;
+            }
+
+            if check_square_exists(&trees, &start_tree, &end_tree) {
+                num_of_squares += 1;
             }
         }
     }
@@ -52,9 +58,18 @@ pub fn solve_part1(input: &str) -> i32 {
     num_of_squares
 }
 
-fn check_square_exists(grid: &Vec<Vec<char>>, starting_cell: &Cell, size_of_square: usize) -> bool {
-    grid[starting_cell.y][starting_cell.x] == '#'
-        && grid[starting_cell.y][starting_cell.x + size_of_square] == '#'
-        && grid[starting_cell.y + size_of_square][starting_cell.x] == '#'
-        && grid[starting_cell.y + size_of_square][starting_cell.x + size_of_square] == '#'
+fn check_square_exists(trees: &BTreeSet<Cell>, starting_cell: &Cell, ending_cell: &Cell) -> bool {
+    let i = ending_cell.x - starting_cell.x;
+    let j = ending_cell.y - starting_cell.y;
+
+    starting_cell.x >= j
+        && ending_cell.x >= j
+        && trees.contains(&Cell {
+            x: starting_cell.x - j,
+            y: starting_cell.y + i,
+        })
+        && trees.contains(&Cell {
+            x: ending_cell.x - j,
+            y: ending_cell.y + i,
+        })
 }
