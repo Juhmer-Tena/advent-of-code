@@ -28,7 +28,7 @@ pub fn solve_part2(input: &str) -> i32 {
 }
 
 // Admittedly this re-implementation was found by looking at hints to just find
-// edges and then calculate the other edges as vectors. 
+// edges and then calculate the other edges as vectors.
 fn solve(input: &str, predicate: impl Fn(&Cell, &Cell) -> bool) -> i32 {
     let input: Vec<String> = input.lines().map(String::from).collect();
 
